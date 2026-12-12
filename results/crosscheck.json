@@ -1,0 +1,173 @@
+{
+  "rows": [
+    {
+      "group": "r10",
+      "key": "match",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 13620.1225,
+      "wall_ns": 23353.171
+    },
+    {
+      "group": "r10",
+      "key": "marginal",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 111157.6015,
+      "wall_ns": 394835.4985
+    },
+    {
+      "group": "r10",
+      "key": "probe",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 11766.179,
+      "wall_ns": 14709.5745
+    },
+    {
+      "group": "r10",
+      "key": "soft",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 8349.2935,
+      "wall_ns": 12559.0175
+    },
+    {
+      "group": "r10",
+      "key": "correlated",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 29034.8755,
+      "wall_ns": 57075.258
+    },
+    {
+      "group": "r13",
+      "key": "match",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 17560.1145,
+      "wall_ns": 47820.6845
+    },
+    {
+      "group": "r13",
+      "key": "marginal",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 151089.7735,
+      "wall_ns": 1046857.27
+    },
+    {
+      "group": "r13",
+      "key": "probe",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 16959.9,
+      "wall_ns": 62351.8625
+    },
+    {
+      "group": "r13",
+      "key": "soft",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 11310.2265,
+      "wall_ns": 16847.352
+    },
+    {
+      "group": "r13",
+      "key": "correlated",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 40278.3915,
+      "wall_ns": 193500.909
+    },
+    {
+      "group": "r30",
+      "key": "match",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 35449.607,
+      "wall_ns": 138326.284
+    },
+    {
+      "group": "r30",
+      "key": "marginal",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 313510.0865,
+      "wall_ns": 3510110.125
+    },
+    {
+      "group": "r30",
+      "key": "probe",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 30171.7695,
+      "wall_ns": 85060.5515
+    },
+    {
+      "group": "r30",
+      "key": "soft",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 20385.836,
+      "wall_ns": 41878.8415
+    },
+    {
+      "group": "r30",
+      "key": "correlated",
+      "mode": "interleaved",
+      "n": 2000,
+      "cpu_ns": 86525.6805,
+      "wall_ns": 664248.7505
+    },
+    {
+      "group": "r13",
+      "key": "match",
+      "mode": "solo1",
+      "n": 500,
+      "cpu_ns": 13882.262,
+      "wall_ns": 18846.316
+    },
+    {
+      "group": "r13",
+      "key": "match",
+      "mode": "duo",
+      "n": 500,
+      "cpu_ns": 11063.29,
+      "wall_ns": 11947.328
+    },
+    {
+      "group": "r13",
+      "key": "match",
+      "mode": "solo2",
+      "n": 500,
+      "cpu_ns": 10308.184,
+      "wall_ns": 14969.32
+    },
+    {
+      "group": "r13",
+      "key": "marginal",
+      "mode": "solo1",
+      "n": 500,
+      "cpu_ns": 118618.314,
+      "wall_ns": 3187024.744
+    },
+    {
+      "group": "r13",
+      "key": "marginal",
+      "mode": "duo",
+      "n": 500,
+      "cpu_ns": 134231.912,
+      "wall_ns": 5364881.356
+    },
+    {
+      "group": "r13",
+      "key": "marginal",
+      "mode": "solo2",
+      "n": 500,
+      "cpu_ns": 125367.464,
+      "wall_ns": 4999712.018
+    }
+  ],
+  "span_overlap_fraction": 1.0
+}

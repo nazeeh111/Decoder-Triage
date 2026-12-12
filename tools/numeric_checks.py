@@ -1,4 +1,5 @@
 """Positive-mass reference calculation and attacked edge cases on actual circuits."""
+
 import json
 import sys
 from pathlib import Path
@@ -20,7 +21,7 @@ def positive_tables(dem):
             ids = np.arange(len(dist))
             for m, b, prob in layer:
                 p = np.longdouble(prob)
-                dist = dist*(1-p) + dist[ids ^ (m + 65536*b)]*p
+                dist = dist * (1 - p) + dist[ids ^ (m + 65536 * b)] * p
             memo[layer] = dist.reshape(2, 256, 256)
         tables.append(memo[layer])
     return tables
@@ -31,8 +32,11 @@ def positive(tables, row):
     active = np.zeros((2, 256), dtype=np.longdouble)
     active[0, 0] = 1
     for t, tab in enumerate(tables):
-        mask = sum(1 << j for j in range(8)
-                   if 0 <= 8*t+j-4 < len(row) and row[8*t+j-4])
+        mask = sum(
+            1 << j
+            for j in range(8)
+            if 0 <= 8 * t + j - 4 < len(row) and row[8 * t + j - 4]
+        )
         a, b = active[:, np.arange(256) ^ mask]
         active = np.stack((tab[0] @ a + tab[1] @ b, tab[0] @ b + tab[1] @ a))
     return active[:, 0]
@@ -52,7 +56,7 @@ def validate(root):
             if even + odd <= 0:
                 raise ValueError("Empty likelihood")
             delta = model.evidence(x[i])
-            errs.append(float(abs(delta-(even-odd))/(even+odd)))
+            errs.append(float(abs(delta - (even - odd)) / (even + odd)))
             signs.append(int((delta < 0) != (even < odd)))
         zero = np.zeros(x.shape[1], dtype=bool)
         if model(zero) or fast(zero)[0] or max(errs) > 1e-10 or sum(signs):
@@ -75,10 +79,15 @@ def validate(root):
             if fast(row)[0] != bit:
                 raise ValueError(f"Uncorrected graph fault: {op}")
             faults += 1
-        out[g] = dict(samples=len(signs), mismatch=sum(signs), max_normalized_error=max(errs),
-                      graph_faults=faults, distance=len(d.shortest_graphlike_error()))
+        out[g] = dict(
+            samples=len(signs),
+            mismatch=sum(signs),
+            max_normalized_error=max(errs),
+            graph_faults=faults,
+            distance=len(d.shortest_graphlike_error()),
+        )
     return out
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(json.dumps(validate(Path("work/raw")), indent=2))

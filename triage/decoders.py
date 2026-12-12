@@ -1,4 +1,5 @@
 """Shot decoders. Only the ideal circuit and detection events enter here."""
+
 import numpy as np
 import pymatching as pm
 import stim
@@ -7,23 +8,27 @@ import stim
 def noise_model(ideal, p=0.005):
     """Fixed proxy for this CZ schedule, not Google's calibrated channel."""
     c = stim.Circuit()
-    data = [t.value for op in ideal if op.name == "M" and len(op.targets_copy()) == 9
-            for t in op.targets_copy()]
+    data = [
+        t.value
+        for op in ideal
+        if op.name == "M" and len(op.targets_copy()) == 9
+        for t in op.targets_copy()
+    ]
     if len(data) != 9:
         raise ValueError("Expected one final nine-qubit data measurement")
     for op in ideal:
         targets = op.targets_copy()
         if op.name == "M":
-            c.append("X_ERROR", targets, 2*p)
+            c.append("X_ERROR", targets, 2 * p)
         c.append(op)
         if op.name == "CZ":
             c.append("DEPOLARIZE2", targets, p)
         elif op.name in ("H", "X", "Y"):
-            c.append("DEPOLARIZE1", targets, p/10)
+            c.append("DEPOLARIZE1", targets, p / 10)
         elif op.name == "R":
             c.append("X_ERROR", targets, p)
         elif op.name == "M" and len(targets) == 8:
-            c.append("DEPOLARIZE1", data, 0.4*p)
+            c.append("DEPOLARIZE1", data, 0.4 * p)
     return c
 
 
@@ -49,7 +54,7 @@ def layers(dem):
             elif not t.is_separator():
                 raise ValueError(t)
         start = (min(dets) + 4) // 8 if dets else 0
-        mask = sum(1 << (j + 4 - 8*start) for j in dets)
+        mask = sum(1 << (j + 4 - 8 * start) for j in dets)
         if mask >= (1 << 16):
             raise ValueError("Fault spans more than two layers")
         out[start].append((mask, bit, op.args_copy()[0]))
@@ -60,16 +65,17 @@ def kernel(faults, signed=True):
     """Compute E[(-1)^logical 1{mask=m}] by independent XOR convolution."""
     n = 65536 if any(mask >= 256 for mask, _, _ in faults) else 256
     table = np.zeros(n)
-    table[0] = 1.
+    table[0] = 1.0
     index = np.arange(n)
     for mask, bit, p in faults:
         flip = -p if signed and bit else p
-        table = (1-p)*table + flip*table[index ^ mask]
+        table = (1 - p) * table + flip * table[index ^ mask]
     return np.ascontiguousarray(table.reshape(-1, 256).T)
 
 
 class Marginal:
     """Sum over all faults in the independent DEM. Tie goes to zero."""
+
     def __init__(self, dem, signed=True):
         cache = {}
         self.tables = []
@@ -77,7 +83,9 @@ class Marginal:
             if group not in cache:
                 cache[group] = kernel(group, signed)
             self.tables.append(cache[group])
-        if any(a.shape != (256, 256) for a in self.tables[:-1]) or self.tables[-1].shape != (256, 1):
+        if any(a.shape != (256, 256) for a in self.tables[:-1]) or self.tables[
+            -1
+        ].shape != (256, 1):
             raise ValueError("Unsupported layer structure")
         self.perm = np.bitwise_xor.outer(np.arange(256), np.arange(256))
 
@@ -96,21 +104,25 @@ class Marginal:
 
 class Match:
     def __init__(self, dem, correlated=False):
-        self.graph = pm.Matching.from_detector_error_model(dem, enable_correlations=correlated)
+        self.graph = pm.Matching.from_detector_error_model(
+            dem, enable_correlations=correlated
+        )
         self.correlated = correlated
 
     def __call__(self, syndrome):
-        pred, w = self.graph.decode(syndrome, return_weight=True,
-                                    enable_correlations=self.correlated)
+        pred, w = self.graph.decode(
+            syndrome, return_weight=True, enable_correlations=self.correlated
+        )
         return int(pred[0]), float(w)
 
 
 class Complement:
     """Force the opposite boundary parity in one additional matching call."""
+
     def __init__(self, graph):
         self.alt = pm.Matching()
         n = graph.num_detectors
-        self.buf = np.empty(n+1, dtype=np.uint8)
+        self.buf = np.empty(n + 1, dtype=np.uint8)
         for a, b, attrs in graph.edges():
             if attrs["fault_ids"]:
                 if b is not None or attrs["fault_ids"] != {0}:
@@ -120,7 +132,7 @@ class Complement:
                 self.alt.add_boundary_edge(a, weight=attrs["weight"])
             else:
                 self.alt.add_edge(a, b, weight=attrs["weight"])
-        if self.alt.num_detectors != n+1:
+        if self.alt.num_detectors != n + 1:
             raise ValueError("Missing logical boundary")
 
     def cost(self, syndrome, parity):
@@ -130,11 +142,12 @@ class Complement:
 
     def __call__(self, syndrome, match):
         pred, weight = match
-        return max(0., self.cost(syndrome, 1-pred) - weight)
+        return max(0.0, self.cost(syndrome, 1 - pred) - weight)
 
 
 class Lazy:
     """Delfosse (arXiv:2001.11427, Algorithm 1) in graph-edge order."""
+
     def __init__(self, graph):
         self.adj = [[] for _ in range(graph.num_detectors)]
         self.half = {}
@@ -149,8 +162,12 @@ class Lazy:
     def __call__(self, syndrome):
         fired = set(np.flatnonzero(syndrome).tolist())
         left = fired.copy()
-        pairs = sorted((i, a, b, bit) for a in fired for i, b, bit in self.adj[a]
-                       if a < b and b in fired)
+        pairs = sorted(
+            (i, a, b, bit)
+            for a in fired
+            for i, b, bit in self.adj[a]
+            if a < b and b in fired
+        )
         parity = 0
         for _, a, b, bit in pairs:
             if a in left and b in left:

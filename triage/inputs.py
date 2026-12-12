@@ -1,7 +1,8 @@
 """Read three complete Willow experiments. No synthetic or partial fallback."""
+
 import argparse
-from hashlib import sha256
 import json
+from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
@@ -55,8 +56,9 @@ def read(root, group):
         raise ValueError("Unexpected detector or observable dimensions")
     if circuit.detector_error_model().num_errors:
         raise ValueError("Expected ideal circuit")
-    x = stim.read_shot_data_file(path=base / "detection_events.b8", format="b8",
-                                 num_detectors=width)
+    x = stim.read_shot_data_file(
+        path=base / "detection_events.b8", format="b8", num_detectors=width
+    )
     y = np.frombuffer((base / "obs_flips_actual.b8").read_bytes(), dtype=np.uint8)
     if x.shape != (N, width) or y.shape != (N,) or np.any(y > 1):
         raise ValueError("Expected 50,000 aligned records with one bit per outcome")

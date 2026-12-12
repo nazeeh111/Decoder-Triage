@@ -41,3 +41,33 @@ a public preregistration.
 * Compare clairvoyance with an envelope derived from training-only cell
   counts. Do not claim distribution-free identification from hidden labels.
   Score both reversals and repairs. Report the best direct alternative.
+
+## Lower-cost extension
+
+The development replay exposed substantial prefix delay. Before evaluating held-out
+labels we added one alternative front end. Z predicts the same bit as P and
+computes its scalar posterior margin in the same native pass. Time this joint
+operation in full. The bit and margin become available together. Use pre-set
+margin bins with edges .1, .25, .5, .7, .85, .95, .99 and .999. Fit a second
+table on the same r10 training rows, for ZM, then freeze it for ZC. Keep all
+existing policies, budgets, clocks, evaluands and both holdouts. This extension
+is secondary. Time the original front ends independently and check every bit
+for P/Z equivalence. No hardware calibration is inferred from the margin.
+
+## Follow-up after the r13 scores
+
+Treat two additional checks as exploratory. A learned policy paying for both
+diagnostics delayed many subsequent r13 front ends. For a single safeguard
+test at 20 tickets, skip both diagnostics when the first answer already took
+over a quarter of its time allowance, counting queueing from arrival. Pay
+a full learned-controller reservation on every record for this check, and
+the original feature and gate charge when continuing. Keep the trained
+scores and slow-worker queue rule fixed. This rule and threshold were
+chosen before observing r30 scores and after seeing r13.
+
+The two-layer model bound uses no outcomes for training. Rank by the bound
+itself and compare with the posterior uncertainty of the same Z decision.
+Both policies pay the complete joint time for all three contractions, and
+a common calibrated dispatch reservation. This is a secondary test of the
+bound's practical use. It was added during the r13 analysis. The timing and
+paired results of these follow-ups are distinguished from the main grid.

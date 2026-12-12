@@ -1,4 +1,5 @@
 """Counterfactual FIFO resource model. Times are integer nanoseconds."""
+
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -8,11 +9,11 @@ from .policy import BLOCK, NAMES, decide
 
 SCENARIOS = {
     # inter-burst spacing, burst size, relative deadline
-    'loose': (2_000_000, 1, 10_000_000),
-    'steady': (75_000, 1, 450_000),
-    'burst': (600_000, 8, 450_000),
+    "loose": (2_000_000, 1, 10_000_000),
+    "steady": (75_000, 1, 450_000),
+    "burst": (600_000, 8, 450_000),
 }
-DIRECT = ('F', 'P', 'M', 'C', 'lazy_C', 'lazy_M')
+DIRECT = ("F", "P", "Z", "M", "C", "lazy_C", "lazy_M")
 # One byte per record. The truth is used by the scorer only.
 ASK, USE, MISS, ANSWER, LATE, CUT, WAIT, PREFIX_LATE = [1 << i for i in range(8)]
 
@@ -44,16 +45,18 @@ def schedule(n, name):
     if n % BLOCK:
         raise ValueError("Incomplete episode")
     period, burst, deadline = SCENARIOS[name]
-    arrivals = np.tile(np.arange(BLOCK, dtype=np.int64)//burst*period, (n//BLOCK, 1))
+    arrivals = np.tile(
+        np.arange(BLOCK, dtype=np.int64) // burst * period, (n // BLOCK, 1)
+    )
     return Clock(arrivals, arrivals + deadline)
 
 
 def services(record, timer="cpu", rep=None, repeats=3):
     out = {}
     for name in (*NAMES.values(), "lazy", "gap"):
-        a = record[name+"_"+timer]
-        if a.shape != (repeats, len(record["row"])) or np.any(a < 0):
-            raise ValueError(f"Missing, incomplete or negative timings for {name}")
+        a = record[name + "_" + timer]
+        if a.shape != (repeats, len(record["row"])) or np.any(a <= 0):
+            raise ValueError(f"Missing, incomplete or nonpositive timings for {name}")
         demand = np.median(a, axis=0).astype(np.int64) if rep is None else a[rep]
         out[name] = demand.reshape(-1, BLOCK)
     return out
@@ -71,7 +74,7 @@ def feature_cost(work, pair, policy, dispatch_ns):
     fast = pair[0]
     cost = np.full_like(work["match"], dispatch_ns)
     # A single comparison consumes no unpriced third prediction.
-    if policy != "random":
+    if policy != "random" and fast != "Z":
         if fast != "F":
             cost += work["match"]
         if policy != "disagree":
@@ -95,7 +98,7 @@ def standalone(clock, cost):
 
 def direct_cost(work, name, lazy):
     if name.startswith("lazy_"):
-        return work["lazy"] + (lazy < 0)*work[NAMES[name[-1]]]
+        return work["lazy"] + (lazy < 0) * work[NAMES[name[-1]]]
     return work[NAMES[name]]
 
 
@@ -106,7 +109,9 @@ def allocate(clock, release, service, ranks, policy, k, budget, estimate):
     exhaustion, cross the queue boundary. A new service time is applied after
     the request. All accepted jobs queue in order, including futile late jobs.
     """
-    if k < 0 or budget < 0:
+    if np.any(service <= 0):
+        raise ValueError("Strictly positive service required")
+    if np.any(np.asarray(k) < 0) or np.any(np.asarray(budget) < 0):
         raise ValueError("Negative budget")
     shape = release.shape
     lanes, n = shape
@@ -124,8 +129,16 @@ def allocate(clock, release, service, ranks, policy, k, budget, estimate):
         outstanding = (penult > now).astype(np.int64) + (last > now)
         pending[:, i] = outstanding
         exhausted = (last <= now) & (credit == 0)
-        q = decide(policy, ranks[:, i], left, n-i, clock.deadline[:, i]-now,
-                   outstanding, estimate, exhausted)
+        q = decide(
+            policy,
+            ranks[:, i],
+            left,
+            n - i,
+            clock.deadline[:, i] - now,
+            outstanding,
+            estimate,
+            exhausted,
+        )
         asked[:, i] = q
         left -= q
         begin[:, i] = np.where(q, np.maximum(now, last), 0)
@@ -141,13 +154,17 @@ def allocate(clock, release, service, ranks, policy, k, budget, estimate):
 
 
 def pack(answer, miss, wait, prefix_late, service=None, deadline=None):
-    flags = (answer.astype(np.uint8)*ANSWER | miss.astype(np.uint8)*MISS |
-             wait.astype(np.uint8)*WAIT | prefix_late.astype(np.uint8)*PREFIX_LATE)
+    flags = (
+        answer.astype(np.uint8) * ANSWER
+        | miss.astype(np.uint8) * MISS
+        | wait.astype(np.uint8) * WAIT
+        | prefix_late.astype(np.uint8) * PREFIX_LATE
+    )
     if service is not None:
-        flags |= service.ask.astype(np.uint8)*ASK
-        flags |= service.use.astype(np.uint8)*USE
-        flags |= service.cut.astype(np.uint8)*CUT
-        flags |= (service.ask & (service.end > deadline)).astype(np.uint8)*LATE
+        flags |= service.ask.astype(np.uint8) * ASK
+        flags |= service.use.astype(np.uint8) * USE
+        flags |= service.cut.astype(np.uint8) * CUT
+        flags |= (service.ask & (service.end > deadline)).astype(np.uint8) * LATE
     return flags.ravel()
 
 
@@ -155,11 +172,16 @@ def selected_bits(fast, slow, clock, front, service):
     # Result delivery only. The planner does not receive either answer here.
     missed = (front.fast_end > clock.deadline) & ~service.use
     answer = np.where(missed, 0, np.where(service.use, slow, fast))
-    return pack(answer, missed, service.start > front.release,
-                front.release > clock.deadline, service, clock.deadline)
+    return pack(
+        answer,
+        missed,
+        service.start > front.release,
+        front.release > clock.deadline,
+        service,
+        clock.deadline,
+    )
 
 
 def direct_bits(clock, begin, end, prediction):
     missed = end > clock.deadline
-    return pack(np.where(missed, 0, prediction), missed,
-                begin > clock.arrival, missed)
+    return pack(np.where(missed, 0, prediction), missed, begin > clock.arrival, missed)
