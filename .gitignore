@@ -1,0 +1,16 @@
+work/
+tmp/
+.agents/
+.stackplus-review/
+.venv/
+*.env*
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+raw/
+*.b8
+*.aux
+*.log
+*.out

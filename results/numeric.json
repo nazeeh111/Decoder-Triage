@@ -1,0 +1,23 @@
+{
+  "r10": {
+    "samples": 128,
+    "mismatch": 0,
+    "max_normalized_error": 9.518273631831416e-15,
+    "graph_faults": 302,
+    "distance": 3
+  },
+  "r13": {
+    "samples": 128,
+    "mismatch": 0,
+    "max_normalized_error": 1.1731957769803351e-14,
+    "graph_faults": 398,
+    "distance": 3
+  },
+  "r30": {
+    "samples": 128,
+    "mismatch": 0,
+    "max_normalized_error": 1.470792662843839e-14,
+    "graph_faults": 942,
+    "distance": 3
+  }
+}

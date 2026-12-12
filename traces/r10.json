@@ -1,0 +1,67 @@
+{
+  "setup_cpu_ns": 678444167,
+  "environment": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64",
+    "logical_cpus": 10,
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pymatching": "2.4.0",
+    "stim": "1.16.0",
+    "timers": {
+      "thread_time": {
+        "implementation": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+        "monotonic": true,
+        "adjustable": false,
+        "resolution": 4.2000000000000006e-08
+      },
+      "perf_counter": {
+        "implementation": "mach_absolute_time()",
+        "monotonic": true,
+        "adjustable": false,
+        "resolution": 4.166666666666667e-08
+      }
+    },
+    "blank_median_ns": {
+      "cpu": 250.0,
+      "wall": 584.0
+    },
+    "thread_limits": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1"
+    },
+    "load_1_5_15": [
+      298.01806640625,
+      371.27978515625,
+      312.5615234375
+    ]
+  },
+  "passes": [
+    {
+      "elapsed_ns": 183313755458,
+      "load": [
+        363.95068359375,
+        360.66552734375,
+        318.74658203125
+      ]
+    },
+    {
+      "elapsed_ns": 135553149750,
+      "load": [
+        332.52734375,
+        347.94140625,
+        320.90380859375
+      ]
+    },
+    {
+      "elapsed_ns": 278958543833,
+      "load": [
+        349.8134765625,
+        356.357421875,
+        332.86865234375
+      ]
+    }
+  ]
+}

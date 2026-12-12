@@ -1,0 +1,17 @@
+{
+  "r10": {
+    "circuit.stim": "21a8cb944aeec046740d189838ac31ea368c6bcbe034ab14d88827ca35b72262",
+    "detection_events.b8": "d985e14ec51a0976688176fe236946af1a90fc9590113e491e8661f5d115ae5d",
+    "obs_flips_actual.b8": "49bb889a54fb8e966a30654b4c3a38f7b793478d5f718cae155c8347dc3bbf86"
+  },
+  "r13": {
+    "circuit.stim": "ed0126a0ef31aba10fa2b0f918509635a951d1c03f2c8e598c8f5b97e09d533b",
+    "detection_events.b8": "ee35b488c3772a4b43010fa3bb5afb2b27e25a0c62a782eaf7d89cbacef983bc",
+    "obs_flips_actual.b8": "77cf4df66a0f24d85622d7adaac5ee0e1326068c6181a78e495acfe02a4fbb43"
+  },
+  "r30": {
+    "circuit.stim": "512fb2eeb34ad9fbf1c27558f1663b081e76a04c450f7b48a38fae8a858c42eb",
+    "detection_events.b8": "7316810300753475d86fc37bbfdbcaf810895b9a86f67b6dbe1aad487cec654d",
+    "obs_flips_actual.b8": "46a48d445f2c312a71b2a9db6a19bb034d164588d6a7190032b5091c9b080d28"
+  }
+}
