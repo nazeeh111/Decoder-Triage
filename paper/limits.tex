@@ -1,0 +1,47 @@
+\section{Checks, limits and implications}
+\label{sec:limits}
+\paragraph{Changing the scheduling decision.}
+A congested front end can delay many more shots than a second pass
+can repair. After seeing the 13-round replay we tried one safeguard
+at 20 tickets. If the first answer had already consumed more than a
+quarter of the deadline including queueing, skip both diagnostics.
+Always charge a learned control reservation to make this check. On
+continuation pay the original gate, features and optional work.
+This is a follow-up to the main grid.
+
+On the 13-round steady schedule the safeguard bypassed 1,221 records,
+eliminated 1,342 misses and reduced FM loss from 6,560 to 5,342
+errors. It cost $66.39\us$ compared with $55.95\us$ and 5,361 errors
+for gap switching. We fixed the safeguard before scoring 30 rounds.
+It bypassed 25,861 records there, reducing 45,983 misses to 85 and
+scoring 12,513 errors. Of these, 12,428 were timely wrong answers.
+The literal returned bits were wrong on 12,466 records. Under burst
+arrivals 6,462 misses remained. Direct C was both cheaper and more
+accurate at 30 rounds on the steady schedule.
+
+\paragraph{Uncertainty.}
+We resampled the 250 intact 200-shot episodes in pairs across policies,
+5,000 times per contrast, using percentile 95\% intervals. A sensitivity
+analysis resampled groups of five adjacent episodes. These intervals
+condition on the training data, recorded timings, random seed and the
+two fixed acquisitions. They assume exchangeability of resampled blocks.
+They do not cover acquisition drift, timing on another machine or
+selection of a minimum among many comparisons. They are pointwise
+and receive no multiple-testing adjustment.
+
+At 20 tickets on the steady 13-round schedule, ZM queue saved 481 errors relative to Z with interval
+$[410,553]$. Across 32 random seeds the ZM random policy scored
+5,787--5,838 errors. With the published primary seed, ZM queue saved
+402 versus random, interval $[330,472]$. At 30 rounds the corresponding
+saving was 41, interval $[-36,117]$. Training for signed gain instead
+of primary error changed 13-round ZM loss by 15 in its favor,
+interval $[-50,80]$. Evidence for that advantage is weak.
+
+\paragraph{Use of the result.}
+The experiment provides an achievable replay curve for specific
+implementations, a scheduling model and two held-out lengths. A direct
+decoder that fits the budget should remain a candidate. If escalation
+is useful, price the signal before depending on it. Paired repairs and
+reversals, missed deadlines and the cost of delaying the next record
+all belong in that comparison. A new processor, noise regime or data
+path needs a new measurement. No live feedback experiment was performed.

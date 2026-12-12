@@ -1,0 +1,39 @@
+\section{Hardness and the direction of disagreement}
+\noindent\includegraphics[width=\linewidth]{figures/cells.pdf}
+\fignote{\textbf{Figure 2.} Within each FM cell, the diamond includes both
+repairable errors and errors shared with M. Reversals are plotted downward.
+The open circle is the difference. Cells use only the gap and whether F
+and P agree. Rates are conditional on the cell, not on replacement.}
+
+\noindent We report three ranking tasks using scores fixed on the
+10-round run. The first two use all records with primary error and
+repair as their respective targets. Direction uses only the disagreements
+between the primary and optional decoders, with repair as the positive
+class and reversal as the negative. The area under the ROC curve gives
+half credit to ties. Uncertainty is the negative gap or margin.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{13 rounds}&\multicolumn{3}{c}{30 rounds}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Pair & Score & Error & Repair & Direction & Error & Repair & Direction\\
+\midrule
+\tableinput tables/auc.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+On 13 rounds the gap ranked repairs with AUC 0.884 (95\% block interval
+$[0.878,0.889]$). Among 3,699 disagreements its direction AUC was
+0.502 ($[0.481,0.523]$). At 30 rounds the interval for direction was
+$[0.482,0.508]$ over 8,850 disagreements. Both direction intervals also
+included 0.5 with 1,000-shot blocks. The gap identifies many cases
+where switching is immaterial, but gives little information about the
+sign of a change. In agreement cell A5, with $2.5\le g<4$, there were 1,075
+primary errors among 16,022 records. Only 101 were repaired and 128
+correct answers were overturned. The training table assigned this cell
+negative empirical value. Even a calibrated measure of primary error
+would miss the cost of these reversals.

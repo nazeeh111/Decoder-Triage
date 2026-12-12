@@ -1,0 +1,57 @@
+\section{How much headroom is visible?}
+The following comparison fixes the steady schedule, 20 tickets, and the
+prefix that the learned policy actually paid for. Counts are net errors
+saved relative to that prefix. Raw repairs count all opportunities before
+deadlines. The oracle is an exact count. The other columns describe
+different information and must not be read as nested deterministic bounds.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Pair & Rounds & Raw & Oracle & Repair upper & Signed upper & Plug-in & Queue\\
+\midrule
+FM & 13 & 2,376 & 2,225 & 1,465 & 930 & 561 & 523\\
+FM & 30 & 5,500 & 152 & 345 & 220 & 138 & 32\\
+ZM & 13 & 2,183 & 2,183 & 1,288 & 855 & 564 & 481\\
+ZM & 30 & 4,975 & 4,190 & 1,655 & 1,079 & 633 & 247\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The upper columns use training-only binomial limits in
+Eq.~\eqref{eq:stat}. The plug-in column substitutes empirical signed
+means. Displayed expectations are rounded. The statistical relaxation
+can exceed the observed oracle, especially when many worker jobs
+are infeasible, as in FM at 30 rounds. Allowing one percentage point
+of upward drift in each conditional value raises the 13-round FM signed
+envelope from 930 to 980. This sensitivity does not validate transport.
+
+\paragraph{Separating three information sets.}
+On 13-round FM with the ticket limit alone, knowing exactly where F
+was wrong and drawing uniformly among those errors would repair
+1,944 in expectation. In an episode with $e$ primary errors and $w$
+repairs this benchmark earns $w\min(1,K/e)$ for $e>0$.
+Knowing which errors M fixes instead permits 2,376. Under uniform
+permutation of signed gains within each held-out cell, the optimal
+cell-only choice earns 605 in expectation. This last diagnostic sums
+the largest positive empirical cell means up to the quota. It uses
+held-out aggregates only in analysis. None of these three benchmarks
+selects deployed actions.
+
+\paragraph{Bound without outcome fitting.}
+At the same quota with the joint block implementation, the model-risk
+sum and crossing-fault bound of Eq.~\eqref{eq:genie} are 1,907 and
+1,457 at 13 rounds, and 2,350 and 1,852 at 30. Ranking by $U$ rather
+than by posterior uncertainty saved 516 versus 483 errors on the
+shorter run at about $23.1\us$ per shot. The paired difference of 33
+has interval $[-7,72]$. On 30 rounds the difference of 51 has interval
+$[5,99]$, widening to $[-2,102]$ with longer blocks. Whether the interval includes zero depends on the block size. The bound assumes $Q$.
+For instance, model risk averaged 8.79\% at 13 rounds while the actual
+Z error rate was 11.83\%.
+
+\paragraph{Costs can erase the oracle's opportunity.}
+With free diagnostics, the FM oracle at 30 rounds can save 4,117 errors
+under the same tickets, secondary service and deadlines. Charging the
+learned prefix leaves only 152 timely repairs even for a clairvoyant
+selector. For ZM the corresponding counts are 4,196 and 4,190. The
+difference arises before the optional worker chooses its next job.

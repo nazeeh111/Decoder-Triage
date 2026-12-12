@@ -1,0 +1,27 @@
+\section{The attainable tradeoff in replay}
+\noindent\includegraphics[width=\linewidth]{figures/curve.pdf}
+\fignote{\textbf{Figure 1.} Each symbol is one complete main-grid replay.
+The step line gives the lowest observed loss at or below each mean cost.
+Only the low-loss region is shown. The most severe overloads reach almost
+100\% loss. Figure~3 and the per-case ledger retain those points.
+Axes differ by duration. Direct cases include the lazy cascades.}
+
+\paragraph{Where selective service helped.}
+On the steady 13-round schedule, increasing ZM queue from 20 to 50
+to 100 tickets reduced loss from 10.872\% to 10.150\% to 9.978\% at
+$17.66$, $34.46$ and $61.91\us$ respectively. Allowing 200 tickets
+raised loss to 10.186\%. The larger quota changed which requests
+occupied the worker. Under burst arrivals the best main-grid result was
+10.206\% using ZM risk at 50 tickets. These minima are selected on the
+test grid. They are not simultaneous confidence limits.
+
+\paragraph{Where direct decoding sufficed.}
+At 30 rounds C was the steady and burst minimum, with 12,019 and
+12,048 scored errors at $58.85\us$. Selective service can still reduce
+cost at a higher tolerated loss. For example, ZC risk at 100 tickets
+used $40.06\us$ for 12,127 steady errors. With loose timing the full
+marginal M made 4,848 and 10,567 errors. The best main-grid scheduled
+counts were only 27 and 1 lower, at higher CPU cost. The 200-shot
+paired intervals for those differences were $[-2,55]$ and $[-35,37]$.
+There is no clear accuracy case for adding a scheduler to M in that
+regime if its service cost is affordable.

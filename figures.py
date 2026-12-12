@@ -53,10 +53,15 @@ def grid(pts, dest, full=False):
     # Main grid only. No post-hoc front-end or model-bound trials in this figure.
     cols = ["loose", "steady", "burst"] if full else ["steady", "burst"]
     fig, axes = plt.subplots(
-        2, len(cols), figsize=(10.6, 5.8) if full else (7.25, 4.55), squeeze=False
+        2, len(cols), figsize=(8.7, 5.55) if full else (7.25, 4.55), squeeze=False
     )
     fig.subplots_adjust(
-        left=0.092, right=0.981, top=0.895, bottom=0.146, hspace=0.43, wspace=0.23
+        left=0.085 if full else 0.092,
+        right=0.979,
+        top=0.88 if full else 0.875,
+        bottom=0.146,
+        hspace=0.43,
+        wspace=0.32 if full else 0.23,
     )
     for i, g in enumerate(["r13", "r30"]):
         for j, s in enumerate(cols):
@@ -64,7 +69,9 @@ def grid(pts, dest, full=False):
             style(ax)
             data = choose(pts, group=g, scenario=s)
             ax.set_xscale("log", base=2)
-            ax.set_xlim((3.75, 162) if i == 0 else (6.2, 418))
+            low, high = (3.75, 182.0) if i == 0 else (6.2, 418.0)
+            maximum = max(float(r["mean_us"]) for r in data)
+            ax.set_xlim(low, max(high, 1.08 * maximum))
             ax.set_xticks(
                 ([5, 10, 20, 40, 80, 160] if i == 0 else [10, 20, 40, 80, 160, 320])
             )
@@ -135,7 +142,7 @@ def grid(pts, dest, full=False):
     fig.legend(
         handles=key,
         loc="upper center",
-        bbox_to_anchor=(0.52, 1.014),
+        bbox_to_anchor=(0.52, 1.0),
         frameon=False,
         ncol=5,
         handletextpad=0.45,
@@ -244,6 +251,7 @@ def main(results, paper, output):
     pts = read(results / "curve.csv")
     grid(pts, figs / "curve")
     grid(pts, output / "full-range", True)
+    (figs / "full-range.pdf").write_bytes((output / "full-range.pdf").read_bytes())
     signed(results, figs / "cells")
     timing = read(results / "timing.csv")
     items = []

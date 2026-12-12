@@ -1,0 +1,58 @@
+\section{Decoders and information available at admission}
+\label{sec:decoders}
+\paragraph{A common physical proxy.}
+We use the ideal CZ circuits with a fixed Pauli channel. Set $p=0.005$.
+Insert two-qubit depolarization $p$ after CZ, single-qubit depolarization
+$p/10$ after each H, X and Y, an X error $p$ after reset and $2p$ before
+measurement, and data depolarization $0.4p$ during each ancilla readout.
+Other operations, including sweep-controlled preparation, receive no
+additional noise. We used this convenient approximation throughout.
+It omits drift, leakage and detailed device calibration. Predictions are
+our own. No reported number is a reproduction of Google's decoder scores.
+
+Stim \cite{stim} produces a detector error model with graph decomposition.
+For probabilistic inference we XOR all components of a single mechanism
+back together, retaining their common probability. Distinct mechanisms
+are independent \emph{under this model}. The ideal circuits contain no
+stochastic mechanisms. All 1,642 undecomposed single graphlike faults
+tested across the three models were corrected by plain matching.
+
+\paragraph{Matching and confidence.}
+F uses minimum-weight perfect matching in PyMatching \cite{blossom}.
+C uses its correlated two-pass mode \cite{fowler}. For F, every edge
+carrying the logical label is a boundary edge. Connecting those edges
+to a new detector and forcing its parity opposite to F provides the
+complementary matching cost \cite{yoked}. Subtracting the winning weight
+gives the gap $g$ in natural log-weight units. A large gap is evidence
+for the winning minimum-weight path. Many paths can share a logical class.
+
+\paragraph{Marginalization.}
+Group the $8R$ detectors in $R+1$ layers by
+$t=\lfloor(j+4)/8\rfloor$ for detector index $j$. Pad the first and last
+layers to eight bits with zeros. Every mechanism here touches at most
+two adjacent layers. Assign it to its first layer. For the mechanisms
+assigned to $t$, let $A_t,B_t$ be the current and next masks and $L_t$
+the logical flip. The signed transition table is
+\begin{equation}
+ K_t(a,b)=\mathbb E\left[(-1)^{L_t}\mathbf 1\{A_t=a,B_t=b\}\right].
+\end{equation}
+Independent XOR convolution builds each table once. Starting at
+$v_0(u)=\mathbf 1\{u=0\}$, for observed layer $d_t$ update
+\begin{equation}
+ v_{t+1}(b)=\sum_u v_t(u)K_t(d_t\oplus u,b).
+ \label{eq:transfer}
+\end{equation}
+The incoming mask fixes the required current contribution. Expanding
+the product shows that $v_{R+1}(0)$ equals
+$Q(D=d,Y=0)-Q(D=d,Y=1)$ for model $Q$. The full marginal M predicts
+one for negative sign, zero otherwise. This is exact in real arithmetic
+for $Q$ only. A separate positive-mass recursion agreed on all 384 sampled
+decisions with maximum discrepancy below $1.5\times10^{-14}$ after
+normalization by syndrome probability.
+
+\paragraph{Projection.}
+P retains the four $Z$ checks per layer, marginalizing the other checks
+before the update. Its state has 16 entries instead of 256. Z computes
+the same sign and an unsigned recursion jointly. Their ratio in absolute
+value is the posterior margin $m=|Q(0\mid z)-Q(1\mid z)|$ for the
+visible $Z$ record $z$. We check P and Z predictions row by row.

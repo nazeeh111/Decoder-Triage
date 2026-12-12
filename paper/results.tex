@@ -1,0 +1,39 @@
+\section{Held-out decisions}
+\label{sec:performance}
+The central comparison permits 20 requests per episode. Each entry below
+uses 50,000 records, with a $75\us$ interarrival time and a $450\us$
+deadline. Loss is the percentage of timely wrong bits plus misses.
+The CPU column is mean demand per arrival across both slots in
+microseconds. The time axis includes diagnostics and interrupted work.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{13 rounds} & \multicolumn{3}{c}{30 rounds}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & CPU & Misses & Loss (\%) & CPU & Misses & Loss (\%)\\
+\midrule
+\tableinput tables/points.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The primary comparison failed under contention.}
+On 13 rounds, FM queue made 4,893 requests. It used 4,777 second
+answers, retaining the fast bit on the other 116. There were 1,110
+repairs and 587 reversals. Yet the prefix alone cost 7,083 errors
+after charging misses. The resulting 6,560 errors exceeded direct F
+by 659. Replaying the simpler gap rule cost 5,361 errors. The controller
+could see congestion at the optional worker but still did expensive
+work on its own lane.
+
+\paragraph{A cheaper prefix changed the tradeoff.}
+ZM queue made 4,941 requests, used 4,888 results and fell back 53
+times. With no misses, 905 repairs and 424 reversals reduced 5,917
+errors to 5,436. Direct C incurred 138 more errors. The same ZM rule
+saved 247 errors relative to Z at 30 rounds, yet it lost to direct C
+by 325. At that length the FM prefix missed 45,983 deadlines. Its
+62 repairs and 30 reversals had little influence on total loss.

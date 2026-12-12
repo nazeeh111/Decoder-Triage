@@ -1,0 +1,68 @@
+\section{Measurement and estimation}
+\label{sec:data}
+\paragraph{What is being predicted?}
+A shot is a complete distance-three $Z$-memory experiment, including its
+terminal data readout. An answer is a predicted flip of logical observable
+zero relative to the ideal circuit. The decoder sees detection events in
+circuit order. Its task is to infer the logical class. Many microscopic fault histories
+can produce the same logical flip. Error rates here have a denominator of shots. We make no
+conversion to errors per cycle.
+
+We use the 105-qubit archive of Google Quantum AI
+\cite{google,data}, patch \texttt{d3\_at\_q6\_7}, basis $Z$, at 10, 13 and
+30 rounds. Each run contains 50,000 distinct row positions. We obtained
+the three ideal circuits, bit-packed detection events and observable flips
+through a pinned public mirror \cite{mirror}. We checked the nine member
+digests against the mirror manifest, verified detector packing by a
+byte-for-byte round trip, and retained acquisition order and row alignment.
+We did not independently check the full Zenodo ZIP. We use the supplied
+detectors, without reprocessing analog readout or fitting a model to the
+evaluation syndromes.
+
+The first 10,000 rows at 10 rounds form the pilot, including an initial
+1,000-shot implementation check. The remaining 40,000 fit two lookup
+tables. Neither held-out length contributes to fitting. These are separate
+acquisitions on one patch. They test duration transfer and cannot establish
+generalization to another distance, basis or device.
+
+\paragraph{Paired pilot.}
+Let $F$ be a fast prediction, $S$ a second prediction and $Y$ the observed
+flip. Define $W=\mathbf 1\{F\ne Y,S=Y\}$ and
+$H=\mathbf 1\{F=Y,S\ne Y\}$. For any timely replacement the reduction
+in error is $G=W-H$. A second pass costs its \emph{entire} service time.
+Replacing the first decoder from the outset costs only the difference.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Second pass & Both right & Both wrong & $W$ & $H$ & Extra ($\mu$s) & Difference ($\mu$s)\\
+\midrule
+Correlated matching & 8,805 & 683 & 281 & 231 & 25.7 & 9.8\\
+Full marginal & 8,826 & 608 & 356 & 210 & 94.3 & 78.4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first pass was plain matching (mean $15.9\,\mu$s of thread CPU).
+The full marginal saved 146 shots. The two-sided exact conditional sign
+test gives $p=8.9\times10^{-10}$ under independent, exchangeable
+discordant signs. The observed effect is larger than the planning target.
+
+\paragraph{Resolution.}
+For planning we chose a gain of one shot per 200 ($\delta=0.005$). Holding the disagreement rate $q=0.0566$
+fixed, the number $J$ of disagreements is binomial with parameters
+$(n,q)$. Given $J$, the repair count under this alternative is
+$\mathrm{Bin}(J,(1+\delta/q)/2)$. Averaging the rejection probability
+of the two-sided 5\% exact test \cite{paired} over $J$ gives 54.0\% power
+at 10,000 and 99.7\% at 50,000. The normal approximation
+$(1.96+0.842)^2q/\delta^2$ gives about 17,800 independent shots for
+80\% power. With only 5,000 effective shots, power falls to 29.8\%.
+These are planning scenarios. Neither a new disagreement rate nor queue
+dependence is captured by the pilot calculation.
+
+\paragraph{Held-out pairs without timing.}
+For 13 rounds, F and M made 5,901 and 4,848 errors. The 2,376 repairs
+and 1,323 reversals saved 1,053 shots, with paired 95\% interval
+$[931,1171]$. For 30 rounds the counts were 12,717 and 10,567.
+The 5,500 repairs and 3,350 reversals saved 2,150 shots, interval
+$[1966,2333]$. Both reductions exceeded the planning target of
+250 shots per run. Section~\ref{sec:limits} describes the block resampling.

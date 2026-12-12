@@ -1,0 +1,70 @@
+\section{A fixed service contract}
+\label{sec:scheduling}
+Two identical modeled CPU slots serve an episode of 200 consecutive shots.
+Each episode starts empty and drains before the next one. Direct decoders
+send the next shot to the first free slot. The cascade dedicates one slot
+to the primary decoder and all diagnostics, and the other to optional work.
+This partition can itself be costly. We do not compare an oracle for this
+partition to unrestricted routing over both slots.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Schedule & Artificial arrivals & Relative deadline\\
+\midrule
+Loose & One every $2{,}000\,\mu$s & $10{,}000\,\mu$s\\
+Steady & One every $75\,\mu$s & $450\,\mu$s\\
+Burst & Eight together every $600\,\mu$s & $450\,\mu$s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Let $a_i,d_i$ be arrival and absolute deadline. Primary work $f_i$ ends
+at $b_i=\max(a_i,r_{i-1})+f_i$. Its answer is stored immediately.
+Diagnostic and control work $c_i$ ends at $r_i=b_i+c_i$. All prefix
+work is charged even if late. Accepted jobs on the second slot run in
+admission order. A job starts at the later of release and prior worker
+finish. It consumes the lesser of its measured demand and the remaining
+service allowance. Only budget exhaustion can interrupt work. Even a
+job already too late can occupy the server. This assumption permits
+congestion to propagate.
+
+There are at most $K\in\{1,5,10,20,50,100,200\}$ admissions and
+$B=10RK\,\mu$s of optional work per episode. Tickets and service
+are both hard limits. Prefix costs are outside $B$ and included in total
+CPU demand. Each ticket permits one request. A controller sees exhaustion only once the worker reaches it.
+A queued job may then receive zero work. We assume a costless instantaneous
+cutoff. We did not implement preemption of a decoder in quantum control.
+
+\paragraph{Every record counts.}
+Let $U_i$ mean a complete second result by $d_i$.
+Return $S_i$ if $U_i$, otherwise $F_i$ if $b_i\le d_i$, otherwise zero.
+A late diagnostic does not invalidate stored $F_i$. A direct job has no secondary answer. With $M_i$ denoting
+no timely answer and $A_i$ the bit actually returned, loss is
+\begin{equation}
+ \ell_i=M_i+(1-M_i)\mathbf1\{A_i\ne Y_i\}
+        =\ell_i^{\rm prefix}-U_i(W_i-H_i).
+ \label{eq:loss}
+\end{equation}
+Here $\ell_i^{\rm prefix}$ uses the same prefix schedule without
+replacement. A correct default still costs one on a miss. Returned-bit
+errors, timely errors, late optional work, cuts, fallbacks and misses
+are separate fields. A cut may also be late.
+
+\paragraph{Admission.}
+At position $i$ with $k$ tickets and $n$ records remaining, accept a
+lower-tail rank $u$ if $u n<k$, subject to positive slack and no known
+exhaustion. Ties use a seeded uniform draw. Disagreement-only routing
+requests every disagreement until constrained. The queue rule also
+requires fewer than two unfinished requests and
+$d_i-r_i\ge(1+q_i)\widehat s$, where $q_i$ is the observed number
+unfinished and $\widehat s$ is $7R$ or $1.7R\,\mu$s for M or C.
+No job's eventual service time is passed to the router.
+
+\paragraph{Cost versus response.}
+The horizontal coordinate is summed service over both slots divided by
+all arrivals. Response latency runs from arrival until the controller
+releases the selected result or the deadline forces delivery. A request
+can consume service after its answer is useless. A worker queue can
+therefore increase latency without changing the charge for a given job.

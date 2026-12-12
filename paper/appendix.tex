@@ -1,0 +1,32 @@
+\section{Reconstruction and the full range of loss}
+\noindent\includegraphics[width=\linewidth]{figures/full-range.pdf}
+\fignote{\textbf{Figure 3.} The full main grid includes loose timing,
+the same mean arrival rate in two different patterns, and the failures
+outside the vertical range of Fig.~1. A point near 100\% represents
+deadline failure on almost all rows. It does not imply that almost all
+of the decoder's eventual bits were wrong.}
+
+\paragraph{Availability.}
+The \href{https://github.com/nazeeh111/Decoder-Triage}{public code and
+decision archive} includes the input checksums, timing harness, paired
+pilot, bounds and complete per-record actions. The development environment
+used Python 3.12, Stim 1.16.0, PyMatching 2.4.0, NumPy 2.5.5 and
+SciPy 1.18.1. The archive excludes the raw detector files. It retains
+the recorded logical bit and derived predictions with attribution to
+the experimental source \cite{data,mirror}.
+
+\paragraph{What can be checked offline.}
+Each of the six acquisition--schedule combinations has 245 main cases.
+The 73.5 million decisions reuse 100,000 held-out shots. They are
+not independent observations. A case encodes each request, selection,
+miss, answer, cut, late job and wait. A separate reader reconstructs the
+cost and score without calling a decoder or router. Within each episode
+it caps cumulative requested service at $B$, takes successive differences,
+and computes worker starts from the running maximum of release minus
+prior service at requested rows.
+
+Running \texttt{make curve} checks that reconstruction against the
+recorded table. Running \texttt{make verify} also recomputes the policy
+decisions, oracle and diagnostic tables from the trace. The model-bound
+and front-end safeguard experiments add 252 and 12 full cases. We keep
+their results separate from selection on the main grid.

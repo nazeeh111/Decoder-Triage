@@ -1,0 +1,63 @@
+\section{What can extra computation recover?}
+\paragraph{Clairvoyance on a fixed trace.}
+Fix primary and feature costs, realized positive optional durations $s_i$,
+outcomes, tickets and deadlines. An omniscient selector only needs jobs
+with $W_i=1$. Removing a reversal, an agreement, a late job or a cut
+cannot delay any retained job. A retained timely repair cannot become
+late, and losing a cut frees its service. Thus the optimal integer gain
+equals the largest feasible number of repairs.
+
+Start with state $(0,0)$ for zero repairs. A state $(e,c)$ at count $j$
+records last finish and total optional service. Keep the skip transition.
+For a repair at $i$ also insert, at $j+1$,
+\begin{equation}
+ (e',c')=\left(\max(e,r_i)+s_i,\ c+s_i\right)
+ \quad\mathrm{if}\quad e'\le d_i,\ c'\le B,\ j<K .
+\end{equation}
+Drop states dominated in both coordinates at fixed count. Any continuation
+possible from a discarded state remains possible from its dominator.
+Induction over the prefix proves optimality. A single earliest-finish
+state per count can discard a later but cheaper partial schedule. This algorithm retains
+the full nondominated set.
+
+The \emph{priced} oracle fixes the diagnostic schedule used by the learned
+routers. The \emph{free} oracle sets $c_i=0$ for diagnostics, advancing
+releases. Its minimum loss is an optimistic lower bound for this fixed
+primary lane with any nonnegative diagnostic costs. The two comparators
+can have different prefix errors. Fewer than $K$ jobs can be optimal.
+
+\paragraph{A statistical envelope.}
+Let $Z_i$ be a fixed pre-decision cell, $w_z=P(W=1\mid Z=z)$ and
+$h_z=P(H=1\mid Z=z)$. The useful quantity $w_z-h_z$ differs from
+$P(F\ne Y\mid Z=z)$ by exactly $P(S\ne Y\mid Z=z)$.
+For a fixed partition of $J$ cells, compute a one-sided upper limit
+$w_z^+$ and lower limit $h_z^-$ by binomial inversion \cite{cp} on
+training counts, each with tail $0.05/(2J)$. Empty cells get $1$ and
+$0$. A union bound gives simultaneous 95\% coverage within a table
+under independent identically distributed marks conditional on cell.
+
+Suppose these conditional probabilities transport to the evaluation
+sequence even given the visible prefix, episode history and queue state.
+If completion is conditionally independent of the signed reward given
+that information, an admission's expected contribution is at most
+$u_z=[w_z^+-h_z^-]_+$. If completion can select the sign, a safer
+upper value is $w_z^+$, under the same transport assumption. Giving the
+selector all visible cells in an episode and relaxing worker capacity
+then gives
+\begin{equation}
+ \mathbb E[\mathrm{net\ repairs}\mid\mathrm{visible\ prefix}]
+ \ \le\ \sum_{j=1}^{K} u_{(j)},\qquad
+ u_i=\mathbf1\{r_i<d_i\}\,u_{Z_i},
+ \label{eq:stat}
+\end{equation}
+in descending order on the coverage event. This is an expectation
+bound for the specified information. It gives no pointwise certificate.
+Length shift, informative runtime or additional features can break
+its assumptions. The empirical cell means are only plug-in estimates.
+
+\paragraph{Why assumptions are necessary.}
+For any binary disagreement compatible with the same visible information,
+one choice of the hidden label makes the extra answer a repair and the
+other makes it a reversal. A distribution-free assertion of signed
+benefit cannot follow from difficulty alone. The next bound specifies
+a latent noise distribution to quantify the remaining uncertainty.

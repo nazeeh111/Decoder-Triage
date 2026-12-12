@@ -1,0 +1,57 @@
+\section{An upper bound from the visible detector sector}
+\label{sec:genie}
+Instead of transporting empirical cell probabilities, one can derive
+a bound under a specified physical model. Suppose the primary decoder
+sees $Z=z$ with $Q(z)>0$ and takes its Bayes decision under $Q$. Write $X$ for
+the remaining detectors, $T=(-1)^Y$ and
+$\rho(V)=|\mathbb E_Q[T\mid V]|$. The primary conditional error is
+$(1-\rho(Z))/2$. The greatest expected reduction from seeing all
+detectors at this $z$ is
+\begin{equation}
+ v(z)=\tfrac12\left(\mathbb E_Q[\rho(Z,X)\mid z]-\rho(z)\right).
+\end{equation}
+Both decoders may fail on the same record. Evaluating $v$ directly
+requires summing over hidden detector histories.
+
+\paragraph{Reveal crossing faults.}
+Pair consecutive layers starting at layer zero and keep a singleton
+if needed. Let $A$ specify which mechanisms crossing between blocks
+have fired. Give a hypothetical decoder $(Z,X,A)$. The triangle
+inequality for conditional expectation yields
+\begin{equation}
+ 0\le v(z)\le
+ U(z)=\tfrac12\left(\mathbb E_Q[\rho(Z,X,A)\mid z]-\rho(z)\right)
+ \le \tfrac12(1-\rho(z)).
+ \label{eq:genie}
+\end{equation}
+The computation of $U$ needs neither the realized $X$ nor the crossing
+faults. Even a policy that can fall back after seeing $X$ cannot beat
+the all-detector Bayes rule in expectation if timing and history contain
+no further label information given $(Z,X)$. To sum the largest $K$
+values as in Eq.~\eqref{eq:stat}, we also assume independent shots under
+$Q$ and no extra information about the current hidden record in the
+admission history or prefix costs given $z$. This allows service time to
+depend on $X$.
+
+\paragraph{Computation.}
+For internal mechanisms in block $j$, let $b_j(z,x)$ be the signed
+mass of their detector masks using their logical parity.
+Tabulate $h_j(z)=\sum_x|b_j(z,x)|$. For crossing mechanisms leaving
+the block, let $a_j(\alpha,\beta)$ be the unsigned probability of their
+visible masks on its last and the next block's first layer. For fixed
+$A$, subtract the known detector masks by XOR. The remaining blocks
+are independent. The crossing logical sign disappears inside the absolute
+value and summing over hidden $X$ factorizes into the product of the
+$h_j$. Averaging over $A$ therefore uses the transition
+\begin{equation}
+ J_j(o,\beta)=\sum_{\alpha}a_j(\alpha,\beta)\,
+               h_j\big(o\oplus\operatorname{last}(\alpha)\big).
+\end{equation}
+Here $o$ includes the incoming visible mask on the first layer and
+$\operatorname{last}$ inserts a mask on the last layer. Contract as
+in Eq.~\eqref{eq:transfer} and divide by $Q(z)$ for the first expectation
+in $U$. All three contractions for mass, sign and bound use 16 boundary
+states. Larger distances can make even the internal tables expensive.
+Exhaustive enumeration of 512 fault configurations checked the identity
+on a small instance. Applying Eq.~\eqref{eq:genie} to hardware records
+remains conditional on the assumed noise law.

@@ -1,0 +1,55 @@
+\section{Timing sensitivity and transfer}
+The machine was shared and heavily loaded. The next table reports
+microseconds per single-shot call. CPU mean and 95th percentile are
+across row-wise medians. Wall is the mean of row-wise elapsed medians.
+A gap call is additional to F. The lazy stage excludes fallback.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{13 rounds}&\multicolumn{3}{c}{30 rounds}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Stage & CPU & p95 & Wall & CPU & p95 & Wall\\
+\midrule
+\tableinput tables/times.tex
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Clock and order matter.}
+On the 13-round steady schedule, individual thread-time passes gave
+10.904--11.048\% ZM queue loss and 19.808--52.706\% direct M loss.
+The median simulation for M gives only 12.234\%. Medians remove
+long service spikes that delay later jobs. Substituting elapsed medians
+gave 11.442\% for ZM queue versus 11.318\% for C, reversing the
+thread-time comparison. The wall-time stress test measures allowance
+in elapsed worker time as well.
+
+We interleaved the five direct implementations on every 25th shot.
+At 13 rounds Z demand changed from $4.63$ on the dedicated full run to $11.31\us$
+on the sample. On ten new episodes formed by these 2,000 rows, ZM queue
+used $26.10\us$ for 223 errors, C $40.28\us$ for 217. At 30 rounds
+the counts were 500 and 486. Row selection and order both change.
+Separately, on 500 paired 13-round rows with another process doing
+matching work, M used $134.2\us$ mean thread time versus $118.6$ and
+$125.4\us$ in flanking solo runs. The active intervals overlapped.
+Uncontrolled background load precludes a causal estimate of slowdown.
+
+\paragraph{A new decoder pair.}
+With the frozen FM table and both constituents changed to PC, the steady
+20-ticket policy scored 6,798 and 46,837 errors. The relevant C-only
+counts are 5,574 and 12,019. Transferring the ZM table to ZC gave
+5,747 and 12,455 at much lower CPU cost than C. The potential gain
+depends on the pair and the cost of producing the score. Holding a
+ranking fixed does not preserve either. No held-out threshold search
+was used to repair these transfers.
+
+\paragraph{What the timing supports.}
+The difference between a single pass and its row-wise median can dwarf
+the accuracy differences. At 30 rounds, C's steady loss was
+24.052--24.112\% across thread-time passes but 39.164\% with wall-time
+medians. ZM queue at 20 tickets scored 25.612\% on that wall-time
+stress test. The conclusion that a direct decoder suffices is specific
+to the modeled CPU allocation, recorded service distribution and target.

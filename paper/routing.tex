@@ -1,0 +1,62 @@
+\section{Policies, costs and comparisons}
+\paragraph{Baselines.}
+Direct runs use F, C, P, Z or M on every arrival. We also implement
+the all-or-fallback lazy decoder of Delfosse \cite{lazy}, Algorithm~1,
+in graph-edge order. Greedily pair neighboring fired vertices. Match
+remaining vertices to half-edges, counting ambiguity against the
+original fired set. On an unmatched vertex or a second ambiguous
+half-edge, run C or M on the full record on the same worker. A failed
+lazy attempt supplies no valid fallback bit. We evaluate the hierarchy
+as software on these circuits, without assuming the speed of a hardware
+predecoder.
+
+\paragraph{Where to spend tickets.}
+Random routing uses a uniform rank. The confidence baseline implements
+whole-record decoder switching \cite{switch} by ranking small complementary
+gaps first. It uses a paced empirical threshold from the training run,
+without a streaming or overlapping window protocol. A disagreement
+baseline simply compares F and P. The \emph{risk} and \emph{gain}
+routers rank training frequencies of primary errors and signed repairs,
+respectively. The \emph{queue} router adds the worker check to gain.
+Nonpositive estimated gain is never forced by surplus tickets.
+The scores for F use nine cells. For F and P agreement, the gap cuts
+are $0.25,0.75,1.5,2.5,4,6$. For disagreement, use a single cut at 1.
+Z needs no other prediction. Its nine cells use posterior-margin cuts
+$0.1,0.25,0.5,0.7,0.85,0.95,0.99,0.999$. Equality goes to the higher bin.
+
+FM denotes F followed by optional M. Its fitted rule transfers unchanged
+to FC, PM and PC, even though disagreement can have a different meaning
+when the primary changes. For P, acquiring F and its gap is charged.
+The second table, trained for ZM, transfers to ZC. Only the service
+estimate changes with the secondary decoder. The model-bound experiment
+(GM, GC) times a joint native computation of the Z bit, margin and $U$
+and ranks by $U$, with and without the worker check. It charges the
+same computation to a matched margin comparator.
+
+\paragraph{Timing protocol.}
+On one arm64 macOS host with ten logical CPUs, we warmed each decoder and
+rotated stage order in three single-shot passes. The gap followed F.
+The Z and block implementations were timed in separate passes.
+We kept thread CPU and elapsed nanoseconds for each call. We use the
+per-record median of three thread times as service demand. This
+counterfactual suppresses tails. It does not represent a single physical
+run. Additional checks vary the pass, clock, seed and interleaving.
+Library thread limits are one. Data loading, one-time model construction
+and offline fitting occur outside timed service.
+
+We charge each feature when required and a fixed reservation from the
+95th percentile of 40,000 scalar control timings per rule on development
+inputs. The three learned rules pay the largest of their reservations.
+This prices the controller in the replay. The simulator's event bookkeeping,
+transport and real control-system integration are outside the measurement.
+The full grid runs in stored row order with the same synthetic arrivals.
+
+\paragraph{Operational separation.}
+For a high-is-good score $s$ the rank is the fraction of calibration
+scores strictly above $s$ plus a uniform fraction of the tied mass.
+Uniform draws use seed 137027, one per row. Only outcomes in the
+development split enter fitted scores. The worker simulator sees
+service duration after admission. Truth is joined at scoring.
+Flipping every stored secondary prediction leaves the corresponding
+admissions unchanged. The alternative bit changes delivery only when
+the second pass completes in time.

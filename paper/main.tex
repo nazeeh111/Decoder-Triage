@@ -1,0 +1,99 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.0in,right=1.0in,top=0.84in,bottom=0.94in,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\definecolor{linkink}{RGB}{25,72,101}
+\usepackage[colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+  pdftitle={When does a second decoding pass help a surface-code memory?},
+  pdfauthor={}]{hyperref}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\pct}{\%}
+\newcommand{\us}{\,\mu\mathrm{s}}
+\newcommand{\pagepart}[1]{\clearpage\input{#1}}
+\newcommand{\fignote}[1]{\par\smallskip{\small\noindent #1\par}\medskip}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\raggedbottom
+\widowpenalty=6000
+\clubpenalty=6000
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\makeatletter
+\let\tableinput\@@input
+\makeatother
+\begin{document}
+\begin{center}
+{\LARGE\bfseries When does a second decoding pass help\\[3pt]
+a surface-code memory?\par}
+\end{center}
+\begin{abstract}
+A difficult measurement record need not benefit from more computation.
+We compare decoding policies on 150,000 experimental distance-three
+surface-code memory shots, using measured CPU service and artificial
+arrival schedules. Every record receives a bit. We count erroneous
+replacements and charge a full error when no result is timely. On
+50,000 held-out 13-round shots, logical marginalization after matching
+repairs 2,376 matching errors and reverses 1,323 correct answers before
+deadlines. The complementary gap ranks repairs well across shots
+(AUC 0.884) but barely distinguishes which decoder wins on disagreements
+(0.502). With arrivals every $75\us$ and a $450\us$ deadline,
+a projected decoder allowed 20 escalations per 200 shots scores 10.872\% at
+$17.66\us$ mean CPU demand. Costlier diagnostics delay later shots,
+raising loss to 13.120\% for a matching-based queue policy. At 30 rounds direct correlated
+matching gives the lowest measured loss on this schedule. We derive
+an exact finite-trace oracle for fixed service lanes, a conditional
+statistical envelope and a model bound based only on the visible
+detector sector. These experiments do not demonstrate live control.
+\end{abstract}
+
+\section{The decision behind a second pass}
+A decoder can be confidently wrong. It can also identify an unusually
+hard syndrome correctly while a more expensive decoder gets it wrong.
+To decide when to switch, we subtract the probability of a newly introduced
+error from the probability of a repair.
+If computing that estimate delays the next record, even a good
+estimate may increase system loss.
+
+Hierarchical decoding covers both decoder cascades and hierarchies of
+codes \cite{hierarchy}. We study whole-record routing on one code.
+Prior work includes local-or-fallback predecoding \cite{lazy},
+gap-based switching with conditional error curves \cite{switch},
+confidence-gated composition \cite{co}, disagreement as a routing
+signal \cite{adapt}, deadline-driven queue simulation \cite{dart}
+and confidence failures under postselection \cite{blind}. In particular,
+switching can already exploit a reversal in conditional decoder quality.
+Here we put the gain, its information limits, diagnostic cost and the
+fate of late answers on the same experimental rows.
+
+The comparison deliberately separates three objects. Raw decoder error
+answers which decoder to prefer given time. A timed operating point
+answers what a particular controller and hardware allocation can achieve
+in replay. A bound describes what additional information could permit.
+A point selected after viewing the grid is descriptive. It is not a
+prediction of the performance of an adaptively selected policy on
+another acquisition.
+
+\paragraph{Main finding.}
+At 13 rounds, a Z-check decoder with selective marginalization made
+402 fewer errors than random escalation with the same budget. At this
+setting we could not resolve an advantage for learning signed gain over
+learning primary error. At 30 rounds direct correlated matching minimized
+loss on the steady schedule, at higher cost than the 20-ticket Z policy.
+
+\pagepart{experiment}
+\pagepart{algorithms}
+\pagepart{scheduling}
+\pagepart{routing}
+\pagepart{upper}
+\pagepart{model}
+\pagepart{results}
+\pagepart{curve}
+\pagepart{information}
+\pagepart{numbers}
+\pagepart{timing}
+\pagepart{limits}
+\appendix
+\pagepart{appendix}
+\pagepart{refs}
+\end{document}
