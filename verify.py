@@ -42,6 +42,7 @@ def run(dest, full):
     print("Reconstructed 73,500,000 main decisions exactly", flush=True)
     if not full:
         return
+    import auc_intervals
     import diagnostics
     import evaluate
     import protect
@@ -59,6 +60,7 @@ def run(dest, full):
         (results / file).write_bytes((dest / folder / file).read_bytes())
     diagnostics.analyze(root, dest / "actions", results)
     evaluate.derive(root, results)
+    auc_intervals.compute(root, results / "auc_intervals.csv")
     for file in sorted(Path("results").iterdir()):
         if file.name == "numeric.json":
             # Positive-mass numerical validation uses the original circuits.

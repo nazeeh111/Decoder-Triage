@@ -4,7 +4,7 @@ import argparse
 import json
 from hashlib import sha256
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 import numpy as np
@@ -36,8 +36,20 @@ def fetch(root, archive=None):
                 with ZipFile(archive) as z:
                     data = z.read(f"{ARCHIVE}/{PREFIX}/{g}/{member}")
             else:
-                url = f"https://raw.githubusercontent.com/{REPO}/{REF}/data/ler/{PREFIX}/{g}/{f}"
-                with urlopen(url, timeout=120) as response:
+                # GitHub's contents API returns exact bytes for this media type,
+                # including the 1.5 MB detector file. No personal token needed.
+                url = (
+                    f"https://api.github.com/repos/{REPO}/contents/"
+                    f"data/ler/{PREFIX}/{g}/{f}?ref={REF}"
+                )
+                request = Request(
+                    url,
+                    headers={
+                        "Accept": "application/vnd.github.raw+json",
+                        "User-Agent": "decoder-triage",
+                    },
+                )
+                with urlopen(request, timeout=120) as response:
                     data = response.read(2_000_000)
             verify(data, g, f)
             target.parent.mkdir(parents=True, exist_ok=True)

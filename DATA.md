@@ -32,3 +32,8 @@ The derived arrays retain the actual logical bit to support independent scoring.
 Changes comprise unpacking, model construction, our predictions, features, timings,
 synthetic queue replay and scoring. Timing is local classical processing. Actual
 device feedback latency, Google decoder calibration and live control were not measured.
+
+The release loader fetches the pinned commit through GitHub's contents API
+with the raw media type. We independently fetched all nine members through
+this route and compared each byte to the files used for the study. This
+verifies the mirror path, without resolving whether the original ZIP differs.

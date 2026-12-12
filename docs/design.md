@@ -71,3 +71,9 @@ Both policies pay the complete joint time for all three contractions, and
 a common calibrated dispatch reservation. This is a secondary test of the
 bound's practical use. It was added during the r13 analysis. The timing and
 paired results of these follow-ups are distinguished from the main grid.
+
+## Further evaluation
+
+Both r13 and r30 have now been evaluated. Reproduce the locked decisions on
+these runs to check code changes. For an independent test of a router tuned
+after seeing their scores, reserve an untouched acquisition before tuning.

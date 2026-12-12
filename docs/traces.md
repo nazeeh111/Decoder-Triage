@@ -81,3 +81,24 @@ comparison the Z branch in the reader receives G's timing and its measured
 control reservation. The extra front-end test charges two learned controller
 reservations on records that acquire features and one on bypassed records.
 Interleaved tests use the 2,000 timed rows as ten new 200-record episodes.
+
+## Exporting any case
+
+Use the plain NumPy reader above for main actions. The following export tool
+also supports the supplementary ledgers and checks the relevant costs. For
+each optional job it appends the recorded secondary prediction and service
+demand for offline analysis, including rows where no job ran. These columns
+end in _ex_post and are never input to the router.
+
+~~~sh
+python records.py r13 steady ZM_queue_20 --out work/zm.csv
+python records.py r13 steady GM_value_20 --out work/model.csv
+python records.py r30 steady FM_protect_20 --out work/guard.csv
+python records.py r30 steady ZM_queue_20 --variant interleaved --out work/interleaved.csv
+python records.py r13 steady FM_random_20 --variant median --seed 137028 --out work/seed.csv
+~~~
+
+Source row is zero-based within the acquisition. Episode and position refer
+to the replay schedule. The wall variant uses elapsed service rather than CPU
+demand throughout, including in the worker allowance. The cutoff concerns
+only the optional lane.
