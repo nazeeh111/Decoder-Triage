@@ -1,10 +1,15 @@
 """Exercise the release lookup independently of NumPy, the scheduler and the fits."""
 
 import csv
+import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
+from zipfile import ZipFile
 
 import budget
 
@@ -92,6 +97,83 @@ class Budget(unittest.TestCase):
         self.assertEqual(
             budget.select([better, cheaper], Decimal(10)), (cheaper, better)
         )
+
+    def test_all_release_keys_exist_in_the_matching_archive(self):
+        root = budget.RESULTS.parent / "traces"
+        for rounds in (13, 30):
+            for scenario in ("loose", "steady", "burst"):
+                cases = budget.cohort(rounds, scenario)
+                for family in budget.FAMILIES:
+                    archive = root / family / f"r{rounds}_{scenario}.npz"
+                    keys = [
+                        budget.point_key(r) + ".npy"
+                        for r in cases
+                        if r["family"] == family
+                    ]
+                    with ZipFile(archive) as z:
+                        self.assertCountEqual(keys, z.namelist())
+
+    def test_rebuilt_join_cannot_relabel_or_reprice_a_case(self):
+        # Simulate an edited component and an operating table regenerated from it.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            results = root / "results"
+            results.mkdir()
+            shutil.copyfile(budget.__file__, root / "budget.py")
+            command = [
+                sys.executable,
+                "-B",
+                "-S",
+                str(root / "budget.py"),
+                "--rounds",
+                "13",
+                "--schedule",
+                "loose",
+                "--json",
+                "--cpu-us",
+            ]
+            for name, key, change, cap in [
+                ("curve", "Z_direct_0", {}, "4.63355694"),
+                ("curve", "Z_direct_0", {"tickets": "1"}, "4.63355694"),
+                ("curve", "Z_direct_0", {"primary_ns": "231677846"}, "4.63355692"),
+                ("curve", "Z_direct_0", {"repair": "-1"}, "4.63355694"),
+                ("curve", "Z_direct_0", {"use": "1", "requested": "0"}, "4.63355694"),
+                ("value", "GC_posterior_1", {"feature_ns": "202099999"}, "20"),
+                ("protection", "FM_protect_20", {"harm": "612"}, "80"),
+            ]:
+                for source in budget.RELEASE_SHA256:
+                    shutil.copyfile(budget.RESULTS / source, results / source)
+                for table in (name, "operating"):
+                    src = budget.RESULTS / f"{table}.csv"
+                    with src.open(newline="") as stream:
+                        rows = list(csv.DictReader(stream))
+                    matches = [
+                        row
+                        for row in rows
+                        if row["group"] == "r13"
+                        and row["scenario"] == "loose"
+                        and budget.point_key(row) == key
+                    ]
+                    self.assertEqual(len(matches), 1)
+                    matches[0].update(change)
+                    with (results / src.name).open("w", newline="") as stream:
+                        writer = csv.DictWriter(stream, rows[0])
+                        writer.writeheader()
+                        writer.writerows(rows)
+                flags = ["--main-only"] if name == "curve" else []
+                result = subprocess.run(
+                    [*command, cap, *flags], text=True, capture_output=True, check=False
+                )
+                with self.subTest(table=name, edit=change):
+                    if change:
+                        self.assertEqual((result.returncode, result.stdout), (2, ""))
+                        self.assertIn(name + ".csv", result.stderr)
+                        self.assertNotIn("Traceback", result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(
+                            json.loads(result.stdout)["selected"]["key"], key
+                        )
 
     def test_no_answer_from_incomplete_or_contradictory_tables(self):
         with tempfile.TemporaryDirectory() as folder:

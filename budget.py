@@ -2,6 +2,8 @@
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
@@ -14,6 +16,16 @@ FAMILIES = {
     "protect": ("protection", 2),
 }
 STAGES = ("primary_ns", "feature_ns", "slow_ns")
+
+# Independent of the working tables. These are the three CSV blobs at
+# 78cf6a79b45db0c334c9def86af743e8975a44b4, each reconstructed from the
+# corresponding decision ledgers. A rebuild of operating.csv is not a check
+# of its own inputs. Accept LF and CRLF checkouts of the same release.
+RELEASE_SHA256 = {
+    "curve.csv": "a7a989466f5199f02a5df34e05a7124ae8265fb20d1ab6f9af27ca4c4d6b6705",
+    "value.csv": "949f67627b3c2f81490f21b7800409c7eb3289a1e707b453a4f8f5a72ba11641",
+    "protection.csv": "20d1e203582973eda7e4f8cc4488fa27469653035d5f0884ae5d5426d0a6415d",
+}
 
 
 def point_key(row):
@@ -34,7 +46,16 @@ def frontier(points):
 
 
 def _read(path, group, schedule):
-    with path.open(newline="", encoding="utf-8") as stream:
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    if (
+        path.name in RELEASE_SHA256
+        and hashlib.sha256(data).hexdigest() != RELEASE_SHA256[path.name]
+    ):
+        raise ValueError(
+            f"{path.name} differs from the recorded cases, counts or costs. "
+            "Use the original tables at 78cf6a7 and verify the decision ledgers."
+        )
+    with io.StringIO(data.decode("utf-8"), newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         header = reader.fieldnames
         if not header or len(header) != len(set(header)):

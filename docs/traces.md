@@ -17,6 +17,16 @@ an accounting example, not evidence of a reliable speed advantage.
 The lookup checks the combined table against its underlying
 [main](../results/curve.csv), [model-based](../results/value.csv) and
 [protection](../results/protection.csv) rows for the selected schedule.
+Before ranking, the reader checks each included source CSV against its
+[original release](https://github.com/nazeeh111/Decoder-Triage/tree/78cf6a79b45db0c334c9def86af743e8975a44b4/results)
+SHA-256. Only CRLF line endings are normalized. The check covers the
+complete file, including case keys, all stage times and decision counts.
+Rebuilding the combined table from an edited source cannot authorize a
+new price. `--main-only` checks the main source without the two exploratory
+sources. If a table differs, retain your copy and verify a clean release
+using [the replay commands](../README.md#reconstruct-the-curve).
+The lookup itself needs no trace archive or numerical packages.
+
 It sums `primary_ns`, `feature_ns` and `slow_ns`, divides by 1,000 times
 the arrival count and compares the exact fraction to the supplied cap.
 Lower loss wins. Ties favor lower demand, then lexical case key.
