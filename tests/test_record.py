@@ -1,11 +1,15 @@
 """Small end-to-end checks using real, fixed, fully traced records."""
 
+import csv
+import tempfile
 import unittest
 from pathlib import Path
 
 import numpy as np
 
+from budget import report
 from reconstruct import Reader, sources
+from records import expand
 from study import benchmark, dispatch, key_of, load_record, settings
 from triage.policy import SEED, Router, Visible, score_vectors
 from triage.replay import ANSWER, MISS, USE, schedule, selected_bits, services
@@ -20,6 +24,29 @@ class VisibleInformation(unittest.TestCase):
         raw, y = load_record(root / "r13.npz")
         cls.shots = {k: v[..., :400] for k, v in raw.items()}
         cls.truth = y[:400]
+
+    def test_selected_case_matches_each_charged_stage_and_keeps_existing_exports(self):
+        result = report(13, "steady", "20")
+        chosen = result["selected"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.csv"
+            expand(self.root, "r13", "steady", chosen["key"], path)
+            work = loss = 0
+            with path.open(newline="") as stream:
+                for i, row in enumerate(csv.DictReader(stream), start=1):
+                    self.assertEqual(row["case"], chosen["key"])
+                    self.assertEqual(int(row["source_row"]), i - 1)
+                    work += sum(
+                        int(row[k]) for k in ("primary_ns", "feature_ns", "slow_ns")
+                    )
+                    loss += int(row["loss"])
+            self.assertEqual(
+                (i, work, loss), (chosen["n"], chosen["cpu_ns"], chosen["loss"])
+            )
+            before = path.read_bytes()
+            with self.assertRaises(FileExistsError):
+                expand(self.root, "r13", "steady", result["next"]["key"], path)
+            self.assertEqual(path.read_bytes(), before)
 
     def test_forbidden_labels_and_scrambled_slow_predictions(self):
         d, models, fee = self.shots, self.models, self.prices
