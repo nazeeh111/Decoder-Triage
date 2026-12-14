@@ -58,6 +58,27 @@ answer is timely, return bit zero and charge one regardless of its value.
 The figure and table describe these records and this resource model.
 A minimum selected after seeing the grid is not a deployment guarantee.
 
+## Find a policy under a CPU cap
+
+From a checkout, run a lookup with Python alone. The cap is the mean
+thread time per arrival. Deadline misses still count as scored errors.
+
+~~~sh
+python3 budget.py --rounds 13 --schedule steady --cpu-us 20
+python3 budget.py --rounds 13 --schedule steady --cpu-us 20 --main-only --json
+~~~
+
+At 20 µs the best observed case is **ZM_gain_20**. Its 50,000 decisions
+cost 883,125,752 ns in total, or 17.66251504 µs per arrival. There were
+5,433 scored errors and no missed deadlines. The next lower observed
+loss is 5,401 for **GM_value_20** at 23.093573 µs. That second case is
+exploratory and disappears with `--main-only`.
+
+The lookup compares recorded integer costs to the cap. The six-decimal
+times in the CSV are for display. The extra arithmetic digits do not
+imply repeatable timing precision. This comparison uses outcomes already
+known in the archive. It cannot select a policy prospectively.
+
 ## Reconstruct the curve
 
 The main ledger reader only needs Python and NumPy. It checks the trace
@@ -73,13 +94,13 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install numpy==2.5.5
 make curve
-python budget.py --rounds 13 --schedule steady --cpu-us 20
-python reconstruct.py --expand r13 steady FM_queue_20 --out work/decisions.csv
+python records.py r13 steady ZM_gain_20 --out work/r13-steady-ZM_gain_20.csv
 ~~~
 
-The rebuilt file is in work/rebuilt/results/curve.csv. The budget lookup
-reads the [observed frontier](results/frontier.csv), including exploratory
-cases. It is a retrospective query, not the online admission rule.
+The rebuilt curve is in `work/rebuilt/results/curve.csv`. The second
+command expands the example above. Pick a new `--out` path for each export.
+The [trace guide](docs/traces.md#look-up-a-recorded-cost) covers the
+[observed frontier](results/frontier.csv) and machine-readable comparisons.
 
 ## Verify all policies and bounds
 

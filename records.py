@@ -10,6 +10,8 @@ from reconstruct import SIZE, Reader, sources
 
 
 def expand(root, group, schedule, key, dest, variant=None, seed=137027):
+    if dest.exists() or dest.is_symlink():
+        raise FileExistsError(dest)
     source_rows = np.arange(50_000)
     data = sources(root, group)
     family = "actions"
@@ -51,7 +53,7 @@ def expand(root, group, schedule, key, dest, variant=None, seed=137027):
         d["optional_prediction_ex_post"] = primary
         d["optional_demand_ns_ex_post"] = data[2][pair[-1]]
     dest.parent.mkdir(exist_ok=True, parents=True)
-    with dest.open("w", newline="") as f:
+    with dest.open("x", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
         out.writerow(
             [
@@ -102,4 +104,9 @@ if __name__ == "__main__":
     )
     p.add_argument("--seed", type=int, default=137027)
     a = p.parse_args()
-    print(expand(a.root, a.group, a.schedule, a.key, a.out, a.variant, a.seed))
+    try:
+        print(expand(a.root, a.group, a.schedule, a.key, a.out, a.variant, a.seed))
+    except FileExistsError:
+        p.error(f"{a.out} already exists. Choose a new --out file.")
+    except (ValueError, OSError, KeyError) as exc:
+        p.error(str(exc))

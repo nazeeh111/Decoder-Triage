@@ -6,6 +6,31 @@ in original file order. All additions below are integer nanoseconds until the
 summary conversion to microseconds. The interleaved stress test identifies
 its 2,000 rows explicitly.
 
+## Look up a recorded cost
+
+Run `python3 budget.py --rounds 13 --schedule loose --cpu-us 6.582247`.
+The answer is `ZC_gain_1`. Although the table displays **6.582247** for
+`ZC_risk_1`, its recorded demand is **6.58224714** µs per arrival. The
+larger cost buys one fewer observed error. Such a small difference is
+an accounting example, not evidence of a reliable speed advantage.
+
+The lookup checks the combined table against its underlying
+[main](../results/curve.csv), [model-based](../results/value.csv) and
+[protection](../results/protection.csv) rows for the selected schedule.
+It sums `primary_ns`, `feature_ns` and `slow_ns`, divides by 1,000 times
+the arrival count and compares the exact fraction to the supplied cap.
+Lower loss wins. Ties favor lower demand, then lexical case key.
+`--main-only` keeps 245 cases instead of 289 per schedule.
+
+With `--json`, `selected` is the least-loss eligible case. `next` is the
+cheapest strictly lower loss, or null at the end of the frontier. If
+nothing fits, `selected` is null, `next` gives the minimum cost and the
+command exits 1. An invalid cap or inconsistent table exits 2.
+`mean_us_exact` is a decimal string and `cpu_ns` an integer total. Each
+case has an `expand` command for [records.py](../records.py). Run it from
+the project root with a new destination. No deadline or synthetic
+arrival assumptions are changed by a query.
+
 ## Measured stages
 
 * The three group names are r10, r13 and r30. Each root run NPZ has row,
@@ -85,7 +110,8 @@ Interleaved tests use the 2,000 timed rows as ten new 200-record episodes.
 ## Exporting any case
 
 Use the plain NumPy reader above for main actions. The following export tool
-also supports the supplementary ledgers and checks the relevant costs. For
+also supports the supplementary ledgers and checks the relevant costs.
+Choose a new destination each time. Existing exports are preserved. For
 each optional job it appends the recorded secondary prediction and service
 demand for offline analysis, including rows where no job ran. These columns
 end in _ex_post and are never input to the router.

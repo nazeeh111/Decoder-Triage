@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from budget import frontier, point_key
 from crosscheck import audit
 from diagnostics import paired_intervals
 from reconstruct import write_csv
@@ -63,20 +64,6 @@ def paired_extras(root, group, scenario, front):
             net=int(diff.sum()),
             **paired_intervals(diff),
         )
-
-
-def point_key(row):
-    return f"{row['pair']}_{row['policy']}_{row['tickets']}"
-
-
-def frontier(points):
-    best = float("inf")
-    for row in sorted(
-        points, key=lambda p: (float(p["mean_us"]), int(p["loss"]), point_key(p))
-    ):
-        if int(row["loss"]) < best:
-            yield row
-            best = int(row["loss"])
 
 
 def validate_limits(rows, root):
