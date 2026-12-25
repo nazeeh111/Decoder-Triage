@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Decoder-Triage"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/Decoder-Triage"
+version: "1.0.0"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25342936"
+    description: "Zenodo version DOI: When does a second decoding pass help a surface-code memory?"
+  - type: doi
+    value: "10.5281/zenodo.25342935"
+    description: "Zenodo concept DOI: When does a second decoding pass help a surface-code memory?"
